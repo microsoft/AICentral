@@ -1,4 +1,4 @@
-﻿using AICentral;
+using AICentral;
 using AICentral.Core;
 using AICentralOpenAIMock;
 using MartinCostello.Logging.XUnit;
@@ -38,6 +38,7 @@ public class TestWebApplicationFactory<TProgram> : WebApplicationFactory<TProgra
             {
                 TestPipelines.AzureOpenAIServiceWithAuth(),
                 TestPipelines.AzureOpenAIServiceWithPriorityEndpointPickerNoAuth(),
+                TestPipelines.AzureOpenAIServiceWithMultiFallbackPriorityEndpointPickerNoAuth(),
                 TestPipelines.AzureOpenAIServiceWithSingleOpenAIEndpoint(),
                 TestPipelines.AzureOpenAIServiceWithRandomAzureOpenAIEndpoints(),
                 TestPipelines.AzureOpenAIServiceWithSingleAzureOpenAIEndpoint(),

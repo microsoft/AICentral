@@ -55,6 +55,36 @@ public class the_prioritised_endpoint_picker : IClassFixture<TestWebApplicationF
         result.Headers.GetValues("x-aicentral-server").Single().ShouldBe(TestPipelines.Endpoint200);
     }
 
+    [Fact]
+    public async Task fails_over_across_multiple_fallback_endpoints()
+    {
+        _factory.Services.SeedChatCompletions(TestPipelines.Endpoint404, "Model1",
+            () => Task.FromResult(OpenAIFakeResponses.NotFoundResponse()));
+        _factory.Services.SeedChatCompletions(TestPipelines.Endpoint500, "Model1",
+            () => Task.FromResult(OpenAIFakeResponses.InternalServerErrorResponse()));
+        _factory.Services.SeedChatCompletions(TestPipelines.Endpoint200Number2, "Model1",
+            () => Task.FromResult(OpenAIFakeResponses.InternalServerErrorResponse()));
+
+        var result = await _httpClient
+            .PostAsync($"http://azure-noauth-priority-multi-fallback.localtest.me/openai/deployments/Model1/chat/completions?api-version={OpenAITestEx.OpenAIClientApiVersion}",
+            new StringContent(JsonConvert.SerializeObject(new
+            {
+                messages = new[]
+                {
+                    new { role = "system", content = "You are a helpful assistant." },
+                    new { role = "user", content = "Does Azure OpenAI support customer managed keys?" },
+                },
+                max_tokens = 5
+            }), Encoding.UTF8, "application/json"));
+
+        result.StatusCode.ShouldBe(HttpStatusCode.InternalServerError);
+
+        var failedServers = result.Headers.GetValues("x-aicentral-failed-servers").ToArray();
+        failedServers.ShouldContain(TestPipelines.Endpoint404);
+        failedServers.ShouldContain(TestPipelines.Endpoint500);
+        failedServers.ShouldContain(TestPipelines.Endpoint200Number2);
+    }
+
     public void Dispose()
     {
         _factory.Services.ClearSeededMessages();
