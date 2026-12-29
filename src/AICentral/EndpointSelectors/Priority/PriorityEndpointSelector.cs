@@ -32,6 +32,11 @@ public class PriorityEndpointSelector : IEndpointSelector
         }
         catch (HttpRequestException e)
         {
+            if (_fallbackOpenAIEndpoints.Length == 0)
+            {
+                throw;
+            }
+
             try
             {
                 logger.LogWarning(e, "Prioritised Endpoint selector failed with primary. Trying fallback servers");
@@ -71,7 +76,7 @@ public class PriorityEndpointSelector : IEndpointSelector
                     await chosen.Handle(
                         context,
                         aiCallInformation,
-                        isLastChance,
+                        isLastChance && toTry.Count == 0,
                         responseGenerator,
                         cancellationToken); //awaiting to unwrap any Aggregate Exceptions
             }
