@@ -21,6 +21,17 @@ Before submitting a pull request please make sure the following is done:
 4. If required update the README.md
 5. Complete the [CLA](#contributor-license-agreement-cla)
 
+## Publishing NuGet packages
+
+Publishing requires [NuGet trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) configuration:
+
+1. Create a GitHub Actions environment named `nuget` and restrict its deployment branches to `main`.
+2. Set the `NUGET_USER` GitHub Actions secret to the NuGet.org username of an account authorized to publish the packages.
+3. On NuGet.org, create a trusted publishing policy for each package workflow in `.github/workflows` that publishes to NuGet. Set the repository owner to `microsoft`, repository to `AICentral`, workflow file to its filename, and environment to `nuget`. Scope each policy to its package.
+4. After confirming a successful release, revoke the old NuGet API key and remove the `NUGET_PUBLISH_KEY` secret.
+
+Pull requests build and pack packages without publishing. Pushes to `main` and manually dispatched runs on `main` can publish.
+
 ### Code of Conduct
 
 This project has adopted the [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct). For more information see the [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) or contact [opencode@microsoft.com](mailto:opencode@microsoft.com) with any additional questions or comments.
