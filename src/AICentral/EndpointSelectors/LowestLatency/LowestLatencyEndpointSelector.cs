@@ -96,36 +96,35 @@ public class LowestLatencyEndpointSelector : IEndpointSelector
     {
         var queue = _recentLatencies.GetOrAdd(endpoint, _ => new ConcurrentQueue<double>());
 
-        queue.Enqueue(requestInformation.Duration.TotalMilliseconds);
-        logger.LogDebug("Endpoint {Endpoint} has a latency of {Latency}ms", requestInformation.OpenAIHost, requestInformation.Duration.TotalMilliseconds);
-
-        //only hold onto a specified number of items
-        var currentCount = queue.Count;
-        if (currentCount > RequiredCount)
+        lock (queue)
         {
-            var toRemove = currentCount - RequiredCount;
-            for (var count = 0; count < toRemove; count++)
+            queue.Enqueue(requestInformation.Duration.TotalMilliseconds);
+
+            //only hold onto a specified number of items
+            while (queue.Count > RequiredCount)
             {
                 queue.TryDequeue(out _);
             }
         }
+
+        logger.LogDebug("Endpoint {Endpoint} has a latency of {Latency}ms", requestInformation.OpenAIHost, requestInformation.Duration.TotalMilliseconds);
     }
 
     private double GetRecentAverageLatencyFor(IEndpointDispatcher endpoint)
     {
-        var hasLatencyData = _recentLatencies.TryGetValue(endpoint, out var queue);
-        if (!hasLatencyData)
+        if (!_recentLatencies.TryGetValue(endpoint, out var queue))
         {
             //try and get some data. Might need to check failure count here as-well, although the circuit breaker should ensure often failing endpoint gives up quickly.
             return System.Random.Shared.Next(0, 5);
         }
 
-        if (queue!.Count < RequiredCount)
+        var samples = queue.ToArray();
+        if (samples.Length < RequiredCount)
         {
             //not enough data so keep it pretty high so we can fill in some numbers.
             return System.Random.Shared.Next(0, 5);
         }
 
-        return queue.Sum() / queue.Count;
+        return samples.Average();
     }
 }
