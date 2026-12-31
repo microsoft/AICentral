@@ -1,4 +1,4 @@
-﻿using AICentral.Configuration;
+using AICentral.Configuration;
 using AICentral.RateLimiting;
 
 namespace AICentralTests.TestHelpers;
@@ -193,6 +193,33 @@ public static class TestPipelines
                 }
             )
             .Assemble("azure-noauth-priority.localtest.me");
+
+    public static AICentralPipelineAssembler AzureOpenAIServiceWithMultiFallbackPriorityEndpointPickerNoAuth() =>
+        new TestAICentralPipelineBuilder()
+            .WithNoAuth()
+            .WithPriorityEndpoints(new[]
+                {
+                    (Endpoint404, "priority", "Model1"),
+                },
+                new[]
+                {
+                    (Endpoint500, "priority", "Model1"),
+                    (Endpoint200Number2, "priority", "Model1"),
+                }
+            )
+            .Assemble("azure-noauth-priority-multi-fallback.localtest.me");
+
+    public static AICentralPipelineAssembler AzureOpenAIServiceWithEmptyFallbackPriorityEndpointPickerNoAuth() =>
+        new TestAICentralPipelineBuilder()
+            .WithNoAuth()
+            .WithPriorityEndpoints(new[]
+                {
+                    (Endpoint404, "priority", "Model1"),
+                    (Endpoint500, "priority", "Model1"),
+                },
+                Array.Empty<(string, string, string)>()
+            )
+            .Assemble("azure-noauth-priority-empty-fallback.localtest.me");
 
     public static AICentralPipelineAssembler AzureOpenAIServiceWithBulkHeadOnPipelineAndSingleEndpoint() =>
         new TestAICentralPipelineBuilder()

@@ -1,11 +1,10 @@
-﻿using AICentral.Core;
+using AICentral.Core;
 using Microsoft.Extensions.Primitives;
 
 namespace AICentral.EndpointSelectors.Priority;
 
 public class PriorityEndpointSelector : IEndpointSelector
 {
-    private readonly System.Random _rnd = new(Environment.TickCount);
     private readonly IEndpointDispatcher[] _prioritisedOpenAIEndpoints;
     private readonly IEndpointDispatcher[] _fallbackOpenAIEndpoints;
 
@@ -25,6 +24,12 @@ public class PriorityEndpointSelector : IEndpointSelector
         CancellationToken cancellationToken)
     {
         var logger = context.GetLogger<PriorityEndpointSelector>();
+        if (_fallbackOpenAIEndpoints.Length == 0)
+        {
+            logger.LogDebug("Prioritised Endpoint selector handling request");
+            return await Handle(context, aiCallInformation, cancellationToken, _prioritisedOpenAIEndpoints, isLastChance, responseGenerator);
+        }
+
         try
         {
             logger.LogDebug("Prioritised Endpoint selector handling request");
@@ -61,9 +66,9 @@ public class PriorityEndpointSelector : IEndpointSelector
     {
         var logger = context.GetLogger<PriorityEndpointSelector>();
         var toTry = endpoints.ToList();
-        do
+        while (toTry.Count > 0)
         {
-            var chosen = toTry.ElementAt(_rnd.Next(0, toTry.Count));
+            var chosen = toTry.ElementAt(System.Random.Shared.Next(0, toTry.Count));
             toTry.Remove(chosen);
             try
             {
@@ -71,7 +76,7 @@ public class PriorityEndpointSelector : IEndpointSelector
                     await chosen.Handle(
                         context,
                         aiCallInformation,
-                        isLastChance,
+                        isLastChance && toTry.Count == 0,
                         responseGenerator,
                         cancellationToken); //awaiting to unwrap any Aggregate Exceptions
             }
@@ -85,7 +90,7 @@ public class PriorityEndpointSelector : IEndpointSelector
 
                 logger.LogWarning(e, "Failed to handle request. Trying another endpoint");
             }
-        } while (toTry.Count > 0);
+        }
 
         throw new InvalidOperationException("Failed to satisfy request");
     }
