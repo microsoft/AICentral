@@ -27,7 +27,7 @@ public class works_with_embeddings : IClassFixture<TestWebApplicationFactory<Pro
     public async Task can_use_new_sdk_with_base64_encoded_embeddings()
     {
         _factory.Services.Seed(
-            $"https://{TestPipelines.Endpoint200}/openai/deployments/text-embedding-ada-002/embeddings?api-version=2024-08-01-preview",
+            $"https://{TestPipelines.Endpoint200}/openai/deployments/text-embedding-ada-002/embeddings?api-version=2024-10-21",
             OpenAIFakeResponses.FakeBase64EmbeddingResponse);
 
         var client = new AzureOpenAIClient(

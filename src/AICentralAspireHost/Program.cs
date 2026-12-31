@@ -6,13 +6,12 @@ var daprState = dapr.AddDaprStateStore("aicentralstate");
 var daprPubSub = dapr.AddDaprPubSub("aicentralpubsub");
 
 var daprSubscriber = builder.AddProject<AICentral_Dapr_Audit>("aicentraldapraudit")
-        .WithDaprSidecar()
-        .WithReference(daprPubSub)
-        .WithReference(daprState);
+        .WithDaprSidecar(sidecar => sidecar
+                .WithReference(daprPubSub)
+                .WithReference(daprState));
 
 var aicentral = builder.AddProject<AICentralWeb>("aicentralweb")
         .WithEnvironment("ASPNETCORE_Environment", "DaprAudit")
-        .WithDaprSidecar()
-        .WithReference(daprPubSub);
+        .WithDaprSidecar(sidecar => sidecar.WithReference(daprPubSub));
 
 builder.Build().Run();
