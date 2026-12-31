@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using AICentral;
 using AICentral.Affinity;
@@ -229,6 +229,38 @@ public class TestAICentralPipelineBuilder
 
         _endpointFactory = new PriorityEndpointSelectorFactory(
             priorityOpenAIEndpointDispatcherBuilder,
+            fallbackOpenAIEndpointDispatcherBuilder);
+
+        return this;
+    }
+
+    public TestAICentralPipelineBuilder WithLowestLatencyPriorityAndFallbackEndpoints(
+        (string hostname, string model, string mappedModel)[] priorityEndpoints,
+        (string hostname, string model, string mappedModel)[] fallbackEndpoints)
+    {
+        IEndpointDispatcherFactory[] priorityOpenAIEndpointDispatcherBuilder = priorityEndpoints.Select(x =>
+            new DownstreamEndpointDispatcherFactory(new AzureOpenAIDownstreamEndpointAdapterFactory(
+                x.hostname,
+                $"https://{x.hostname}",
+                new KeyAuthFactory("ignore-fake-key-456456"),
+                new Dictionary<string, string>(),
+                new Dictionary<string, string>()
+            ))).ToArray();
+
+        IEndpointDispatcherFactory[] fallbackOpenAIEndpointDispatcherBuilder = fallbackEndpoints.Select(x =>
+            new DownstreamEndpointDispatcherFactory(new AzureOpenAIDownstreamEndpointAdapterFactory(
+                x.hostname,
+                $"https://{x.hostname}",
+                new KeyAuthFactory("ignore-fake-key-sdfsdf"),
+                new Dictionary<string, string>(),
+                new Dictionary<string, string>()))).ToArray();
+
+        _openAiEndpointDispatcherBuilders = priorityOpenAIEndpointDispatcherBuilder
+            .Union(fallbackOpenAIEndpointDispatcherBuilder).ToArray();
+
+        var lowestLatencyFactory = new LowestLatencyEndpointSelectorFactory(priorityOpenAIEndpointDispatcherBuilder);
+        _endpointFactory = new PriorityEndpointSelectorFactory(
+            [new EndpointSelectorAdapterDispatcherFactory(lowestLatencyFactory)],
             fallbackOpenAIEndpointDispatcherBuilder);
 
         return this;

@@ -221,6 +221,21 @@ public static class TestPipelines
             )
             .Assemble("azure-noauth-priority-empty-fallback.localtest.me");
 
+    public static AICentralPipelineAssembler AzureOpenAIServiceWithLowestLatencyNestedInPriorityEndpointPickerNoAuth() =>
+        new TestAICentralPipelineBuilder()
+            .WithNoAuth()
+            .WithLowestLatencyPriorityAndFallbackEndpoints(new[]
+                {
+                    (Endpoint500, "priority", "Model1"),
+                    (Endpoint404, "priority", "Model1"),
+                },
+                new[]
+                {
+                    (Endpoint200, "priority", "Model1"),
+                }
+            )
+            .Assemble("azure-noauth-priority-lowest-latency.localtest.me");
+
     public static AICentralPipelineAssembler AzureOpenAIServiceWithBulkHeadOnPipelineAndSingleEndpoint() =>
         new TestAICentralPipelineBuilder()
             .WithSingleEndpoint(Endpoint200)
