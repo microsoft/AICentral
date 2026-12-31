@@ -40,6 +40,7 @@ public class TestWebApplicationFactory<TProgram> : WebApplicationFactory<TProgra
                 TestPipelines.AzureOpenAIServiceWithPriorityEndpointPickerNoAuth(),
                 TestPipelines.AzureOpenAIServiceWithMultiFallbackPriorityEndpointPickerNoAuth(),
                 TestPipelines.AzureOpenAIServiceWithEmptyFallbackPriorityEndpointPickerNoAuth(),
+                TestPipelines.AzureOpenAIServiceWithLowestLatencyNestedInPriorityEndpointPickerNoAuth(),
                 TestPipelines.AzureOpenAIServiceWithSingleOpenAIEndpoint(),
                 TestPipelines.AzureOpenAIServiceWithRandomAzureOpenAIEndpoints(),
                 TestPipelines.AzureOpenAIServiceWithSingleAzureOpenAIEndpoint(),

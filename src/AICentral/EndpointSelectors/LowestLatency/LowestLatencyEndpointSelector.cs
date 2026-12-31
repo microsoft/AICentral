@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using AICentral.Core;
 using AICentral.Endpoints;
 using Microsoft.Extensions.Primitives;
@@ -7,7 +7,6 @@ namespace AICentral.EndpointSelectors.LowestLatency;
 
 public class LowestLatencyEndpointSelector : IEndpointSelector
 {
-    private readonly System.Random _rnd = new(Environment.TickCount);
     private readonly IEndpointDispatcher[] _openAiServers;
 
     private readonly ConcurrentDictionary<IEndpointDispatcher, ConcurrentQueue<double>> _recentLatencies =
@@ -33,12 +32,13 @@ public class LowestLatencyEndpointSelector : IEndpointSelector
         var tried = 0;
         foreach (var chosen in toTry)
         {
+            var isLast = tried == toTry.Length - 1;
             try
             {
                 var response = await chosen.Handle(
                     context,
                     aiCallInformation,
-                    isLastChance && (tried == toTry.Length - 1),
+                    isLastChance && isLast,
                     responseGenerator,
                     cancellationToken); //awaiting to unwrap any Aggregate Exceptions
 
@@ -48,7 +48,7 @@ public class LowestLatencyEndpointSelector : IEndpointSelector
             }
             catch (HttpRequestException e)
             {
-                if (!toTry.Any())
+                if (isLast)
                 {
                     logger.LogError(e, "Failed to handle request. Exhausted endpoints");
                     throw;
@@ -94,22 +94,19 @@ public class LowestLatencyEndpointSelector : IEndpointSelector
     private void UpdateLatencies(ILogger<LowestLatencyEndpointSelector> logger, IEndpointDispatcher endpoint,
         DownstreamUsageInformation requestInformation)
     {
-        if (!_recentLatencies.ContainsKey(endpoint))
-        {
-            _recentLatencies[endpoint] = new ConcurrentQueue<double>();
-        }
+        var queue = _recentLatencies.GetOrAdd(endpoint, _ => new ConcurrentQueue<double>());
 
-        _recentLatencies[endpoint].Enqueue(requestInformation.Duration.TotalMilliseconds);
+        queue.Enqueue(requestInformation.Duration.TotalMilliseconds);
         logger.LogDebug("Endpoint {Endpoint} has a latency of {Latency}ms", requestInformation.OpenAIHost, requestInformation.Duration.TotalMilliseconds);
 
         //only hold onto a specified number of items
-        var currentCount = _recentLatencies[endpoint].Count;
+        var currentCount = queue.Count;
         if (currentCount > RequiredCount)
         {
             var toRemove = currentCount - RequiredCount;
             for (var count = 0; count < toRemove; count++)
             {
-                _recentLatencies[endpoint].TryDequeue(out _);
+                queue.TryDequeue(out _);
             }
         }
     }
@@ -120,13 +117,13 @@ public class LowestLatencyEndpointSelector : IEndpointSelector
         if (!hasLatencyData)
         {
             //try and get some data. Might need to check failure count here as-well, although the circuit breaker should ensure often failing endpoint gives up quickly.
-            return _rnd.Next(0, 5);
+            return System.Random.Shared.Next(0, 5);
         }
 
         if (queue!.Count < RequiredCount)
         {
             //not enough data so keep it pretty high so we can fill in some numbers.
-            return _rnd.Next(0, 5);
+            return System.Random.Shared.Next(0, 5);
         }
 
         return queue.Sum() / queue.Count;
