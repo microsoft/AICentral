@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net8.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <OutputType>Library</OutputType>
@@ -14,8 +14,8 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="AICentral.Core" Version="0.21.0-pullrequest0152-0002" />
-      <PackageReference Include="Aspire.StackExchange.Redis" Version="8.0.2" />
+      <PackageReference Include="AICentral.Core" Version="0.21.0" />
+      <PackageReference Include="Aspire.StackExchange.Redis" Version="17.0.2" />
     </ItemGroup>
 
     <ItemGroup>

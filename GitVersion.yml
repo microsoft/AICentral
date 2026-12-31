@@ -1,2 +1,4 @@
-mode: Mainline
-commit-message-incrementing: Enabled 
+calculation:
+  mode: ContinuousDeployment
+  strategies:
+    - Mainline

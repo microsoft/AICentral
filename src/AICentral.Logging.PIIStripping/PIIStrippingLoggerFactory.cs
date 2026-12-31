@@ -35,7 +35,7 @@ public class PIIStrippingLoggerFactory : IPipelineStepFactory
     {
         TokenCredential credential = string.IsNullOrWhiteSpace(_config.UserAssignedManagedIdentityId)
             ? new DefaultAzureCredential()
-            : new ManagedIdentityCredential(_config.UserAssignedManagedIdentityId);
+            : new ManagedIdentityCredential(ManagedIdentityId.FromUserAssignedClientId(_config.UserAssignedManagedIdentityId));
         
         services.AddKeyedSingleton<QueueClient>(_id,
             (_, _) =>

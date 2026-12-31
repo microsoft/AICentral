@@ -15,7 +15,7 @@ builder.Services
     {
         tracing.AddSource(ActivitySource.AICentralTelemetryName);
     })
-    .UseAzureMonitor();
+    .UseAzureMonitor(options => options.TracesPerSecond = null);
 
 builder.Services.AddAICentral(
     builder.Configuration,

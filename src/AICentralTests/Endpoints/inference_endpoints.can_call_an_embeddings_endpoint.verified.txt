@@ -19,7 +19,11 @@
     "Id": "chatcmpl-6v7mkQj980V1yBec6ETrKPRqFjNw9",
     "Data": [
       {
-        "Embedding": {},
+        "Embedding": {
+          "Length": 13,
+          "IsEmpty": false,
+          "MediaType": null
+        },
         "Index": 0
       }
     ],

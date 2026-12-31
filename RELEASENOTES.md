@@ -1,5 +1,9 @@
 Release Notes:
 
+Unreleased
+- Breaking: packages, web host and Docker image now target .NET 10. .NET 8 is out of support, and .NET 8 applications need to stay on 0.21.9 or earlier.
+- Updated dependencies, including fixes for known vulnerabilities.
+
 0.20.1 (26/nov/2024)
 - Support for Azure Inference endpoint
 

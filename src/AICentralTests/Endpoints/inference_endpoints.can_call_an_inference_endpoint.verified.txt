@@ -10,7 +10,7 @@
       "api-key": "ignore-fake-key-hr987345"
     },
     "ContentType": "application/json",
-    "Content": "{\"messages\":[{\"content\":\"hello\",\"role\":\"system\"}]}"
+    "Content": "{\"messages\":[{\"role\":\"system\",\"content\":\"hello\"}]}"
   }
 ],
   Response:
@@ -55,7 +55,7 @@ Yes, other Azure AI services also support customer managed keys. Azure AI servic
     RemoteIpAddress: ,
     StartDate: DateTimeOffset_1,
     Success: true,
-    RawPrompt: {"messages":[{"content":"hello","role":"system"}]},
+    RawPrompt: {"messages":[{"role":"system","content":"hello"}]},
     PromptTokens: 50,
     CompletionTokens: 60,
     TotalTokens: 110

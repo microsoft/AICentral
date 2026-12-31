@@ -2,7 +2,7 @@
 
 AI Central gives you control over your AI services.
 
-- Minimal overhead - written on Asp.Net Core, on dotnet 8. One of the fastest web-servers in the business.
+- Minimal overhead - written on Asp.Net Core, on dotnet 10. One of the fastest web-servers in the business.
 - Enable advanced Azure APIm scenarios such as passing a Subscription Key, and a JWT from libraries like PromptFlow that don't support that out-of-the-box.
 - PII Stripping logging to Cosmos DB
   - Powered by ```graemefoster/aicentral.logging.piistripping```

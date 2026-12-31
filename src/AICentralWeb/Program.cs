@@ -33,7 +33,13 @@ if (builder.Environment.EnvironmentName != "tests" && Environment.GetEnvironment
 
             tracing.AddSource(ActivitySource.AICentralTelemetryName);
         })
-        .UseAzureMonitor(options => options.SamplingRatio = 0.1f);
+        .UseAzureMonitor(options =>
+        {
+            // Newer versions default to rate-limited traces, which overrides SamplingRatio, and drop the logs of unsampled traces.
+            options.SamplingRatio = 0.1f;
+            options.TracesPerSecond = null;
+            options.EnableTraceBasedLogsSampler = false;
+        });
 }
 
 if (builder.Environment.EnvironmentName != "tests" &&

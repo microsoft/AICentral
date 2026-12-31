@@ -54,7 +54,7 @@ public class EntraClientAuthFactory : IPipelineStepFactory
         var customSection = config.TypedProperties<EntraClientAuthConfig>();
         Guard.NotNull(customSection.Entra, nameof(customSection.Entra));
 
-        if (customSection.Requirements == null || customSection.Requirements.Roles.IsNullOrEmpty() || customSection.Requirements.DisableScopeAndRoleCheck == true)
+        if (customSection.Requirements?.Roles is not { Length: > 0 } || customSection.Requirements.DisableScopeAndRoleCheck == true)
         {
             logger.LogWarning("Entra auth is configured but no roles are specified. Unless the Application is configured for specific user-assignment, this will allow all users and applications to access the endpoint.");
         }

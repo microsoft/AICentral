@@ -25,7 +25,7 @@ if (builder.Environment.EnvironmentName != "tests")
 
             tracing.AddSource(ActivitySource.AICentralTelemetryName);
         })
-        .UseAzureMonitor();
+        .UseAzureMonitor(options => options.TracesPerSecond = null);
 }
 
 using var loggerFactory = LoggerFactory.Create(loggingBuilder => loggingBuilder.AddConsole());

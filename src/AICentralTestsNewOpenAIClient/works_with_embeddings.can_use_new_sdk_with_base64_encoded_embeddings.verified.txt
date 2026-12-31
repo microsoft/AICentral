@@ -2,7 +2,7 @@
   Requests:
 [
   {
-    "Uri": "/openai/deployments/text-embedding-ada-002/embeddings?api-version=2024-08-01-preview",
+    "Uri": "/openai/deployments/text-embedding-ada-002/embeddings?api-version=2024-10-21",
     "Method": "POST",
     "Headers": {
       "Accept": "application/json",
